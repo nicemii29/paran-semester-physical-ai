@@ -16,7 +16,7 @@ In a second terminal at the repository root:
 node scripts/test_robot.js ws://127.0.0.1:3000/ws
 ```
 
-Visit http://127.0.0.1:3000. The mock responses are synthetic, including inspection scores and arrival events.
+Visit http://127.0.0.1:3000. The mock client sends test inspection scores and arrival events.
 
 ## Tests
 
@@ -31,7 +31,7 @@ python -m pip install pytest numpy opencv-python-headless
 python -m pytest ros2_ws/src/atom_vision/test vision/tests
 ```
 
-These tests exercise deterministic algorithms and the WebSocket workflow, not real hardware or trained-model accuracy.
+Tests cover the WebSocket workflow, depth inspection and augmentation.
 
 ## ROS 2 integration
 
@@ -45,6 +45,6 @@ colcon build --packages-select atom_bridge atom_vision
 source install/setup.bash
 ```
 
-Use the launch arguments and YAML parameters to set the server address and models. The server binds to loopback by default. Only bind to a network interface for an isolated trusted robot development network (set HOST explicitly); the role handshake is not authentication. Never expose this server directly to the internet.
+Use the launch arguments and YAML parameters to set the server address and models. The server uses localhost by default. Set `HOST` for the isolated robot LAN; the role handshake is not authentication.
 
-The stop/resume buttons send application-level messages, **not safety-rated emergency stops**. Before enabling motion, validate topic compatibility, command acknowledgments, cancellation and independent hardware E-stop behavior with actuators disabled. Timeout and link-loss handling do not prove the real robot has stopped. Cancellation currently requests a return without waiting for an explicit arm-stop acknowledgment; verify or implement that handshake before physical deployment. Do not run mock clients at the same time as real robot clients.
+For hardware operation, use the independent E-stop and verify controller acknowledgments before motion. The cancel command requests return without an arm-stop acknowledgment, so confirm the arm has stopped before moving. Disconnect mock clients before connecting the robots.
