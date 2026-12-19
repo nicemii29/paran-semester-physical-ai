@@ -3,7 +3,7 @@
 **Web-based monitoring and task coordination for an industrial Physical AI robot**  
 Ajou University · 2026-2 Paran Semester · Team ATOM
 
-The Paran Semester project, developed by Team ATOM, is a multidisciplinary robotics project combining a four-wheel Swerve AMR, semi-humanoid manipulator, and AI-based visual inspection for industrial logistics and defect handling.
+Team ATOM developed an industrial inspection and logistics robot combining a four-wheel Swerve AMR, semi-humanoid manipulator, and AI-based visual inspection for industrial logistics and defect handling.
 
 My main responsibility was the **web frontend and operations interface**: building the dashboard, designing the task selection workflow, handling WebSocket messages, and presenting robot status and inspection results. I also supported the vision workflow through data collection, organization and integration testing.
 
@@ -17,7 +17,7 @@ My main responsibility was the **web frontend and operations interface**: buildi
 | Communication | WebSocket message handling, reconnection, configurable endpoints and ROS 2 communication experiments |
 | Vision support | Image data organization, detection-result reception and display, and documentation |
 
-ROS 2 integration, robot control, navigation, manipulation and vision model development were team components. This repository provides the web/server/vision integration in the context of my frontend work.
+Navigation, manipulation and vision model development were team responsibilities. The repository contains the web interface, server, ROS 2 bridges and vision pipeline.
 
 ## System architecture
 
@@ -54,7 +54,7 @@ The integrated task sequence is implemented in the server and bridge packages. M
 - Send stop/resume requests and home-return commands.
 - Configure server and camera URLs without editing source files.
 
-The map is a **destination selector**, not a calibrated localization map. The marker indicates the selected destination; the latest confirmed arrival is displayed separately. Clicking the map does not dispatch a motion command.
+The map is used to select a destination, with the latest confirmed arrival shown separately. The order button dispatches the command.
 
 ### Task workflow
 
@@ -78,7 +78,7 @@ A key problem was overlapping requests when multiple orders were entered before 
 | Defective object grasping | 63.6% |
 | Disposal | 96.4% |
 
-These are integrated team results from the final project presentation. The grasping stage remained the primary bottleneck.
+Team results from the final project presentation.
 
 ## Run locally
 
@@ -98,7 +98,7 @@ Terminal 2, from the repository root:
 node scripts/test_robot.js ws://127.0.0.1:3000/ws
 ```
 
-Open http://127.0.0.1:3000 and wait for the AMR and ARM indicators to connect. Select a destination and item, then submit an order. The mock robot provides simulated arrival and inspection events; no physical robot or ML model is required.
+Open http://127.0.0.1:3000 and wait for the AMR and ARM indicators to connect. Select a destination and item, then submit an order. The mock client sends arrival and inspection events for web/server testing.
 
 ```bash
 cd server
@@ -123,12 +123,5 @@ npm test
 | [docs/technical-notes-ko.md](docs/technical-notes-ko.md) | My development notes |
 | [docs/setup.md](docs/setup.md) | Local setup and hardware integration prerequisites |
 | [docs/team-vision.md](docs/team-vision.md) | Team inspection workflow |
-
-## Future work
-
-- Persist the task queue and correlate reconnects with server-side task IDs.
-- Add authenticated device sessions and explicit stop acknowledgments.
-- Calibrate map coordinates if continuous localization is required.
-- Evaluate end-to-end inspection display latency on the robot.
 
 **Tech stack:** JavaScript · HTML · CSS · Node.js · Express · WebSocket · ROS 2 · Python · OpenCV · YOLO · PatchCore
