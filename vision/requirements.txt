@@ -1,0 +1,14 @@
+# 학습용 PC (Python 3.10 ~ 3.11)
+# 아래 조합으로 YOLO 학습/평가, PatchCore 학습/평가까지 돌아가는 것 확인
+# Jetson은 JetPack에 맞는 torch를 먼저 설치하고 ultralytics는 --no-deps로 설치
+torch==2.4.1
+torchvision==0.19.1
+ultralytics>=8.1
+anomalib[core]==1.2.0
+python-dotenv
+scikit-learn
+numpy<2          # anomalib 1.x가 쓰는 imgaug가 numpy 2에서 안 됨
+pandas<3
+matplotlib<3.10  # 3.10부터 anomalib 시각화에서 오류
+opencv-python>=4.6
+pyyaml

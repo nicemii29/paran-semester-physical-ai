@@ -1,0 +1,16 @@
+# 서버는 상부 Jetson에서 실행
+# arm_bridge는 같은 Jetson이라 localhost, amr_client는 상부 Jetson IP로 접속
+atom_amr_client:
+  ros__parameters:
+    server_url: "ws://localhost:3000/ws"
+    pose_topic: "/amcl_pose"
+    pose_type: "amcl"        # odom으로 볼 때는 pose_topic: "/odom", pose_type: "odom"
+    pose_rate_hz: 2.0
+    camera_topic: ""
+    camera_max_fps: 8.0
+
+atom_arm_bridge:
+  ros__parameters:
+    server_url: "ws://127.0.0.1:3000/ws"
+    camera_topic: "/work_video"
+    camera_max_fps: 10.0

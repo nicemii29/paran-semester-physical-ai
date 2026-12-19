@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>atom_vision</name>
+  <version>1.0.0</version>
+  <description>불량 검사 (YOLOv8 + PatchCore + Depth)</description>
+  <maintainer email="138351042+seungmihong@users.noreply.github.com">hong</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>message_filters</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

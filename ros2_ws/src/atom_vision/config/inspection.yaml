@@ -1,0 +1,16 @@
+atom_inspection:
+  ros__parameters:
+    yolo_weights: "models/yolo/best.pt"
+    patchcore_can: "models/patchcore/can.ckpt"
+    patchcore_box: ""          # 박스 모델 학습하면 경로 넣기
+    target_classes: ["can", "box"]
+    conf: 0.5
+    color_topic: "/camera/color/image_raw"
+    depth_topic: "/camera/depth/image_raw"   # astra_camera depth_registration:=true 필요
+    camera_info_topic: "/camera/color/camera_info"
+    vote_frames: 5
+    continuous: false
+    use_depth: true
+    patchcore_score_threshold: 0.5
+    depth_jump_mm: 4.0
+    annotated_topic: "/vision/annotated/compressed"

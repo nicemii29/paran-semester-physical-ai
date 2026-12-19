@@ -1,0 +1,10 @@
+atom_detector:
+  ros__parameters:
+    yolo_weights: "models/yolo/best.pt"
+    classes: ["can", "box"]
+    conf: 0.5
+    imgsz: 640
+    color_topic: "/camera/color/image_raw"
+    depth_topic: "/camera/depth/image_raw"
+    camera_info_topic: "/camera/color/camera_info"
+    max_fps: 10.0

@@ -1,0 +1,9 @@
+# 캔, 박스 검출용 데이터셋 (Label Studio에서 YOLO 형식으로 내보냄)
+# datasets/yolo/images/train, images/val, labels/train, labels/val
+path: ../datasets/yolo
+train: images/train
+val: images/val
+
+names:
+  0: can   # 콜라캔
+  1: box

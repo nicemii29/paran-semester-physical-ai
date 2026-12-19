@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f2a44">
+  <title>산업 현장 로봇 UI</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%275%27 y=%277%27 width=%2714%27 height=%2710%27 rx=%273%27 fill=%27%231f2a44%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="10" rx="3"/><circle cx="9.5" cy="12" r="1.6"/><circle cx="14.5" cy="12" r="1.6"/><path d="M12 7V4"/></svg>
+        <h1>산업 현장 로봇 UI</h1>
+      </div>
+      <div class="topbar-right">
+        <span class="conn" id="conn"><span class="dot" id="statusDot"></span><span id="statusText">연결 끊김</span></span>
+        <button class="icon-btn" id="settingsBtn" aria-label="설정 및 로그">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- 카메라 -->
+      <section class="card camera-card" aria-labelledby="camTitle">
+        <h2 id="camTitle" class="card-title"><span class="emoji">📷</span>카메라 화면</h2>
+        <div class="camera" id="camera">
+          <span class="live" id="liveBadge" hidden>● LIVE</span>
+          <img id="cameraImg" alt="로봇 카메라 영상" hidden>
+          <div class="camera-empty" id="cameraEmpty">카메라 신호 없음</div>
+        </div>
+        <div class="inspection" id="inspection" hidden>
+          <span class="badge" id="inspectionBadge">-</span>
+          <span id="inspectionText"></span>
+        </div>
+      </section>
+
+      <div class="side">
+        <!-- 산업 현장 지도 -->
+        <section class="card" aria-labelledby="mapTitle">
+          <h2 id="mapTitle" class="card-title"><span class="emoji">🏭</span>산업 현장 지도</h2>
+          <p class="muted">목적지 선택용 지도 · 실시간 위치 추적이 아닙니다</p>
+          <div class="map-wrap">
+            <svg id="map" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="산업 현장 지도">
+              <rect class="floor" x="8" y="8" width="384" height="224" rx="6"/>
+              <line id="routeLine" class="route" x1="0" y1="0" x2="0" y2="0" visibility="hidden"/>
+              <g id="mapNodes"></g>
+              <g id="robotMarker" visibility="hidden" class="robot-marker" transform="translate(114,201)">
+                <circle r="13"/>
+                <path d="M-6 -2h12v7a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z M-3 -6h6v4h-6z"/>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- 주문하기 -->
+        <section class="card" aria-labelledby="orderTitle">
+          <h2 id="orderTitle" class="card-title"><span class="emoji">🛒</span>주문하기</h2>
+          <div class="order-row">
+            <select id="orderItemSelect" aria-label="물품 선택"><option value="">물품 선택</option></select>
+            <select id="orderDestinationSelect" aria-label="목적지 선택"><option value="">목적지 선택</option></select>
+          </div>
+          <div class="order-actions">
+            <button class="btn btn-dark" id="orderBtn">주문하기</button>
+            <button class="btn btn-home" id="homeBtn" title="충전소로 이동">🏠 홈으로 이동</button>
+          </div>
+          <div class="queue" id="queue">
+            <p class="muted" id="queueEmpty">대기 중인 작업이 없습니다</p>
+            <ol id="queueList"></ol>
+          </div>
+        </section>
+
+        <!-- 로봇 제어 -->
+        <section class="controls" aria-label="로봇 제어">
+          <button class="btn btn-danger" id="estopBtn">긴급정지</button>
+          <button class="btn btn-outline" id="resumeBtn">정지 해제</button>
+        </section>
+
+        <!-- 로봇 상태 -->
+        <section class="card" aria-labelledby="stateTitle">
+          <h2 id="stateTitle" class="card-title"><span class="emoji">🤖</span>로봇 상태</h2>
+          <div class="state-grid">
+            <div class="state-cell"><span class="k">상태</span><span class="v"><span class="state-dot" id="stDot"></span><span id="stState">-</span></span></div>
+            <div class="state-cell" id="stCurrentCell"><span class="k">최근 도착 위치</span><span class="v" id="stCurrent">-</span></div>
+            <div class="state-cell"><span class="k">목표 위치</span><span class="v" id="stTarget">-</span></div>
+            <div class="state-cell"><span class="k">처리 물품</span><span class="v" id="stProcessed">0</span></div>
+            <div class="state-cell"><span class="k">불량품</span><span class="v" id="stDefects">0</span></div>
+            <div class="state-cell"><span class="k">로봇 연결</span><span class="v small" id="stRobots">-</span></div>
+          </div>
+          <button class="btn btn-ghost" id="cancelBtn" hidden>현재 작업 취소</button>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- 설정 및 로그 -->
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <aside class="sheet" id="sheet" aria-hidden="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2 id="sheetTitle">설정 및 로그</h2>
+      <button class="icon-btn" id="sheetClose" aria-label="닫기">✕</button>
+    </div>
+    <label class="field">서버 URL
+      <input id="serverUrlInput" type="text" placeholder="ws://localhost:3000/ws" autocomplete="off" spellcheck="false">
+    </label>
+    <label class="field">카메라 URL <span class="muted">(비워 두면 서버 영상 사용)</span>
+      <input id="cameraUrlInput" type="text" placeholder="http://localhost:8081/stream?topic=/camera/color/image_raw" autocomplete="off" spellcheck="false">
+    </label>
+    <div class="sheet-actions">
+      <button class="btn btn-dark" id="saveSettingsBtn">저장 후 다시 연결</button>
+      <button class="btn btn-outline" id="clearLogBtn">로그 지우기</button>
+    </div>
+    <h3 class="log-title">송수신 로그</h3>
+    <div class="log" id="log" role="log" aria-live="polite"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

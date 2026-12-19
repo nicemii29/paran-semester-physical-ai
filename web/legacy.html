@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>로봇 제어 시스템</title>
+   <style>
+       * {
+           margin: 0;
+           padding: 0;
+           box-sizing: border-box;
+           font-family: 'Pretendard', sans-serif;
+       }
+
+       body {
+           background-color: #f9f9f9;
+           padding: 2rem;
+       }
+
+       .container {
+           max-width: 1400px;
+           margin: 0 auto;
+           display: grid;
+           grid-template-columns: 2fr 1fr;
+           gap: 2rem;
+       }
+
+       .status-container {
+           background: white;
+           padding: 1.5rem;
+           border-radius: 10px;
+           box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+           margin-bottom: 1rem;
+       }
+
+       .robot-status {
+           display: flex;
+           align-items: center;
+           margin-bottom: 1rem;
+           padding: 1rem;
+           background: #f8fafc;
+           border-radius: 5px;
+       }
+
+       .status-indicator {
+           width: 12px;
+           height: 12px;
+           border-radius: 50%;
+           margin-right: 1rem;
+       }
+
+       .status-available {
+           background-color: #10b981;
+       }
+
+       .status-busy {
+           background-color: #f59e0b;
+       }
+
+       .map-container {
+           background: white;
+           padding: 2rem;
+           border-radius: 10px;
+           box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+           margin-bottom: 1rem;
+       }
+
+       .map-grid {
+           height: auto;
+           gap: 1rem;
+       }
+
+       .floor-map {
+           height: 50vh;
+           width: 100%;
+       }
+
+       .wall {
+           fill: white;
+           stroke: #d1d5db;
+           stroke-width: 1;
+       }
+
+       .corridor {
+           fill: #e5e7eb;
+           stroke: #374151;
+           stroke-width: 1;
+       }
+
+       .office-room {
+           fill: #bbf7d0;
+           stroke: #374151;
+           stroke-width: 1;
+           cursor: pointer;
+           transition: fill 0.3s;
+       }
+
+       .office-room:hover {
+           fill: #86efac;
+       }
+
+       .office-room.selected {
+           fill: #4ade80;
+       }
+
+       .office-room.robot-here {
+           fill: #bfdbfe;
+           stroke: #3b82f6;
+           stroke-width: 2;
+       }
+
+       .robot-marker {
+           fill: #4a90e2;
+           transition: all 1s linear;
+           r: 15;
+       }
+
+       .map-label {
+           font-size: 12px;
+           fill: #374151;
+           pointer-events: none;
+       }
+
+       .control-container {
+           flex: 1;
+           background: white;
+           padding: 2rem;
+           border-radius: 10px;
+           box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+       }
+
+       .selection-info {
+           margin-bottom: 1.5rem;
+           padding: 1rem;
+           background-color: #f8fafc;
+           border-radius: 5px;
+           border: 1px solid #e2e8f0;
+           text-align: center;
+       }
+
+       .selection-info p {
+           font-size: 1.1rem;
+           color: #334155;
+           font-weight: 500;
+       }
+
+       .selection-info .room-name {
+           color: #4a90e2;
+           font-weight: bold;
+       }
+
+       .button-group {
+           display: flex;
+           flex-direction: column;
+           gap: 1rem;
+       }
+
+       .button {
+           background-color: #4a90e2;
+           color: white;
+           padding: 1rem 1.5rem;
+           border: none;
+           border-radius: 8px;
+           cursor: pointer;
+           font-size: 1.1rem;
+           font-weight: bold;
+           transition: all 0.3s;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           gap: 0.5rem;
+       }
+
+       .button:hover:not(:disabled) {
+           background-color: #357abd;
+           transform: translateY(-2px);
+           box-shadow: 0 4px 12px rgba(74, 144, 226, 0.4);
+       }
+
+       .button:disabled {
+           background-color: #cbd5e1;
+           cursor: not-allowed;
+           transform: none;
+       }
+
+       .button-home {
+           background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+       }
+
+       .button-home:hover:not(:disabled) {
+           background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+           box-shadow: 0 4px 12px rgba(251, 191, 36, 0.4);
+       }
+
+       .current-position {
+           margin-top: 1.5rem;
+           padding: 1rem;
+           background: #f0f9ff;
+           border-radius: 8px;
+           border-left: 4px solid #4a90e2;
+           transition: all 0.3s;
+       }
+
+       .current-position strong {
+           color: #4a90e2;
+       }
+
+       /* 도착 알림 스타일 */
+       .current-position.arrived {
+           background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+           border-left-color: #10b981;
+           animation: pulseGreen 0.6s ease-in-out;
+       }
+
+       .current-position.arrived strong {
+           color: #059669;
+       }
+
+       .arrival-badge {
+           display: inline-block;
+           background: #10b981;
+           color: white;
+           padding: 0.3rem 0.8rem;
+           border-radius: 20px;
+           font-size: 0.9rem;
+           margin-left: 0.5rem;
+           animation: bounceIn 0.5s ease-out;
+       }
+
+       @keyframes pulseGreen {
+           0%, 100% {
+               box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+           }
+           50% {
+               box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+           }
+       }
+
+       @keyframes bounceIn {
+           0% {
+               transform: scale(0);
+               opacity: 0;
+           }
+           50% {
+               transform: scale(1.2);
+           }
+           100% {
+               transform: scale(1);
+               opacity: 1;
+           }
+       }
+
+       #websocket-status {
+           padding: 0.5rem;
+           margin-top: 0.5rem;
+           font-size: 0.9rem;
+           color: #64748b;
+       }
+
+       .message {
+           margin-top: 1rem;
+           padding: 1rem;
+           border-radius: 8px;
+           text-align: center;
+           font-weight: 500;
+           display: none;
+       }
+
+       .message.success {
+           background-color: #d1fae5;
+           color: #059669;
+       }
+
+       .message.error {
+           background-color: #fee2e2;
+           color: #dc2626;
+       }
+
+       .message.info {
+           background-color: #dbeafe;
+           color: #2563eb;
+       }
+
+       @media (max-width: 768px) {
+           body {
+               padding: 0.5rem;
+           }
+
+           .container {
+               grid-template-columns: 1fr;
+               gap: 0.5rem;
+           }
+           
+           .map-container {
+               padding: 0.5rem;
+           }
+
+           .floor-map {
+               height: 35vh;
+           }
+
+           .control-container {
+               padding: 1rem;
+           }
+       }
+   </style>
+</head>
+<body>
+   <div class="container">
+       <div>
+           <div class="status-container">
+               <h2 style="margin-bottom: 1rem;">로봇 상태</h2>
+               <div class="robot-status">
+                   <span class="status-indicator status-available" id="robotStatus"></span>
+                   <span id="robotStateText">대기 중</span>
+               </div>
+               <div id="websocket-status">
+                   WebSocket 상태: <span id="ws-status">연결 중...</span>
+               </div>
+           </div>
+
+           <div class="map-container">
+               <div class="map-grid">
+                   <svg class="floor-map" viewBox="0 0 800 600">
+                       <rect x="350" y="80" width="550" height="300" class="wall" />
+                       <rect x="0" y="270" width="450" height="110" class="corridor" />
+                       <rect x="350" y="180" width="350" height="200" class="corridor" />
+                       
+                       <g id="room1" class="office-button">
+                           <rect x="350" y="80" width="100" height="100" class="office-room" data-room="1" />
+                           <text x="400" y="140" text-anchor="middle" class="map-label">room1</text>
+                       </g>
+                       
+                       <g id="room2" class="office-button">
+                           <rect x="600" y="80" width="100" height="100" class="office-room" data-room="2" />
+                           <text x="650" y="140" text-anchor="middle" class="map-label">room2</text>
+                       </g>
+                       
+                       <g id="room3" class="office-button">
+                           <rect x="700" y="180" width="100" height="100" class="office-room" data-room="3" />
+                           <text x="750" y="240" text-anchor="middle" class="map-label">room3</text>
+                       </g>
+                       
+                       <g id="room4" class="office-button">
+                           <rect x="700" y="280" width="100" height="100" class="office-room" data-room="4" />
+                           <text x="750" y="340" text-anchor="middle" class="map-label">room4</text>
+                       </g>
+
+                       <circle id="robotMarker" cx="70" cy="325" class="robot-marker"/>
+                   </svg>
+
+                   <div class="control-container">
+                       <h3 style="margin-bottom: 1rem; color: #334155;">로봇 제어</h3>
+                       
+                       <div class="selection-info">
+                           <p id="selectionText">방을 클릭하여 선택하세요</p>
+                       </div>
+
+                       <div class="button-group">
+                           <button class="button" id="moveBtn" disabled>
+                               <span>🚀</span>
+                               <span>선택한 방으로 이동</span>
+                           </button>
+                           <button class="button button-home" id="homeBtn">
+                               <span>🏠</span>
+                               <span>홈으로 이동</span>
+                           </button>
+                       </div>
+
+                       <div class="current-position" id="currentPositionBox">
+                           <strong>📍 현재 위치:</strong> <span id="currentLocation">Home</span>
+                       </div>
+
+                       <div id="message" class="message"></div>
+                   </div>
+               </div>
+           </div>
+       </div>
+   </div>
+   
+   <script>
+       let ws;
+       let isConnected = false;
+       let selectedRoom = null;
+       let currentPosition = 0; // 0 = home, 1-4 = rooms
+       // 서버에서 열면 그 주소로, 파일로 직접 열면 localhost:3000으로 접속
+       const JETSON_IP = location.hostname || 'localhost';
+       const PORT = location.port || '3000';
+
+       // 로봇 위치 좌표 (SVG)
+       const robotPositions = {
+           0: { x: 70, y: 325 },  // Home
+           1: { x: 400, y: 130 },  // room 1
+           2: { x: 650, y: 130 },  // room 2
+           3: { x: 750, y: 230 },  // room 3
+           4: { x: 750, y: 330 }   // room 4
+       };
+
+       // 방 이름 매핑
+       const roomNames = {
+           0: 'Home',
+           1: 'room1',
+           2: 'room2',
+           3: 'room3',
+           4: 'room4'
+       };
+
+       const robotStatus = document.getElementById('robotStatus');
+       const robotStateText = document.getElementById('robotStateText');
+       const robotMarker = document.getElementById('robotMarker');
+       const selectionText = document.getElementById('selectionText');
+       const currentLocation = document.getElementById('currentLocation');
+       const currentPositionBox = document.getElementById('currentPositionBox');
+       const moveBtn = document.getElementById('moveBtn');
+       const homeBtn = document.getElementById('homeBtn');
+       const officeRooms = document.querySelectorAll('.office-room');
+       const messageDiv = document.getElementById('message');
+
+       // WebSocket 연결
+       function connectWebSocket() {
+           ws = new WebSocket(`ws://${JETSON_IP}:${PORT}`);
+           
+           ws.onopen = () => {
+               isConnected = true;
+               document.getElementById('ws-status').textContent = '✅ 연결됨';
+               document.getElementById('ws-status').style.color = '#059669';
+               showMessage('서버에 연결되었습니다', 'success');
+           };
+
+           ws.onclose = () => {
+               isConnected = false;
+               document.getElementById('ws-status').textContent = '❌ 연결 끊김';
+               document.getElementById('ws-status').style.color = '#dc2626';
+               setTimeout(connectWebSocket, 3000);
+           };
+
+           ws.onmessage = (event) => {
+               const response = JSON.parse(event.data);
+               console.log('서버 응답:', response);
+               handleServerMessage(response);
+           };
+
+           ws.onerror = (error) => {
+               console.error('WebSocket 오류:', error);
+               document.getElementById('ws-status').textContent = '⚠️ 연결 오류';
+               document.getElementById('ws-status').style.color = '#f59e0b';
+           };
+       }
+
+       // 서버 메시지 처리
+       function handleServerMessage(data) {
+           switch(data.type) {
+               case 'initial_state':
+               case 'robot_update':
+                   updateRobotStatus(data.status);
+                   if (data.position !== undefined) {
+                       updateRobotPosition(data.position);
+                   }
+                   break;
+               case 'move_response':
+                   if (data.success) {
+                       showMessage(data.message, 'success');
+                   } else {
+                       showMessage(data.message, 'error');
+                   }
+                   break;
+               case 'arrival_notification':
+                   // 🎉 도착 알림 표시
+                   showArrivalNotification(data.destination);
+                   break;
+           }
+       }
+
+       // 도착 알림 표시
+       function showArrivalNotification(destination) {
+           const roomName = roomNames[destination] || '목적지';
+           
+           // 현재 위치 박스에 도착 애니메이션 추가
+           currentPositionBox.classList.add('arrived');
+           
+           // 기존 배지 제거
+           const existingBadge = currentPositionBox.querySelector('.arrival-badge');
+           if (existingBadge) {
+               existingBadge.remove();
+           }
+           
+           // 도착 배지 추가
+           const badge = document.createElement('span');
+           badge.className = 'arrival-badge';
+           badge.textContent = '🎉 도착!';
+           currentLocation.parentNode.appendChild(badge);
+           
+           // 알림음 재생
+           playNotificationSound();
+           
+           // 3초 후 애니메이션 제거
+           setTimeout(() => {
+               currentPositionBox.classList.remove('arrived');
+               if (badge.parentNode) {
+                   badge.remove();
+               }
+           }, 3000);
+       }
+
+       // 알림음 재생
+       function playNotificationSound() {
+           try {
+               const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+               const oscillator = audioContext.createOscillator();
+               const gainNode = audioContext.createGain();
+               
+               oscillator.connect(gainNode);
+               gainNode.connect(audioContext.destination);
+               
+               oscillator.frequency.value = 800;
+               oscillator.type = 'sine';
+               
+               gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+               gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+               
+               oscillator.start(audioContext.currentTime);
+               oscillator.stop(audioContext.currentTime + 0.5);
+           } catch (e) {
+               console.log('알림음 재생 실패:', e);
+           }
+       }
+
+       // 로봇 상태 업데이트
+       function updateRobotStatus(status) {
+           robotStatus.className = `status-indicator status-${status}`;
+           robotStateText.textContent = status === 'busy' ? '이동 중' : '대기 중';
+           
+           updateButtonStates();
+       }
+
+       // 로봇 위치 업데이트
+       function updateRobotPosition(position) {
+           currentPosition = position;
+           currentLocation.textContent = roomNames[position];
+           
+           // 로봇 마커 이동
+           const coords = robotPositions[position];
+           if (coords) {
+               robotMarker.setAttribute('cx', coords.x);
+               robotMarker.setAttribute('cy', coords.y);
+           }
+
+           // 현재 위치 방 하이라이트
+           officeRooms.forEach(room => {
+               const roomNum = parseInt(room.dataset.room);
+               if (roomNum === position) {
+                   room.classList.add('robot-here');
+               } else {
+                   room.classList.remove('robot-here');
+               }
+           });
+
+           updateButtonStates();
+       }
+
+       // 방 클릭 이벤트
+       officeRooms.forEach(room => {
+           room.addEventListener('click', function() {
+               const roomNum = parseInt(this.dataset.room);
+               
+               // 이전 선택 해제
+               officeRooms.forEach(r => r.classList.remove('selected'));
+               
+               // 새로운 선택
+               this.classList.add('selected');
+               selectedRoom = roomNum;
+               selectionText.innerHTML = `선택된 방: <span class="room-name">${roomNames[roomNum]}</span>`;
+               
+               updateButtonStates();
+           });
+       });
+
+       // 이동 버튼 클릭
+       moveBtn.addEventListener('click', () => {
+           if (selectedRoom === null) {
+               showMessage('이동할 방을 선택해주세요', 'info');
+               return;
+           }
+
+           sendMoveCommand(selectedRoom);
+       });
+
+       // 홈 버튼 클릭
+       homeBtn.addEventListener('click', () => {
+           if (currentPosition === 0) {
+               showMessage('이미 Home에 있습니다', 'info');
+               return;
+           }
+
+           sendMoveCommand(0);
+       });
+
+       // 이동 명령 전송
+       function sendMoveCommand(targetRoom) {
+           if (!isConnected) {
+               showMessage('서버에 연결되어 있지 않습니다', 'error');
+               return;
+           }
+
+           ws.send(JSON.stringify({
+               action: 'move_to_room',
+               room: targetRoom
+           }));
+
+           // 선택 초기화
+           selectedRoom = null;
+           officeRooms.forEach(r => r.classList.remove('selected'));
+           selectionText.textContent = '방을 클릭하여 선택하세요';
+           updateButtonStates();
+       }
+
+       // 버튼 상태 업데이트
+       function updateButtonStates() {
+           moveBtn.disabled = selectedRoom === null;
+           homeBtn.disabled = false;
+       }
+
+       // 메시지 표시
+       function showMessage(text, type) {
+           messageDiv.textContent = text;
+           messageDiv.className = `message ${type}`;
+           messageDiv.style.display = 'block';
+
+           setTimeout(() => {
+               messageDiv.style.display = 'none';
+           }, 3000);
+       }
+
+       // 초기화
+       document.addEventListener('DOMContentLoaded', () => {
+           connectWebSocket();
+           updateButtonStates();
+       });
+   </script>
+</body>
+</html>
