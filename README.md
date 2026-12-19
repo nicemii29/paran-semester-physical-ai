@@ -1,9 +1,9 @@
-# Paran Semester — Physical AI Robotics
+# Paran Semester | Industrial Physical AI Robot
 
-**Industrial autonomous material handling and AI-based defect inspection**  
-Ajou University · Paran Semester (파란학기제) · Fall 2026 · Team ATOM
+**Web-based monitoring and task coordination for an industrial Physical AI robot**  
+Ajou University · 2026-2 Paran Semester · Team ATOM
 
-The [Paran Semester](https://www.ajou.ac.kr/ace/paran/process.do) is Ajou University's credit-bearing, student-designed semester project program. As part of Team ATOM, I participated in a multidisciplinary project combining a four-wheel Swerve AMR, semi-humanoid manipulator, and AI-based visual inspection for industrial logistics and defect handling.
+The Paran Semester project, developed by Team ATOM, is a multidisciplinary robotics project combining a four-wheel Swerve AMR, semi-humanoid manipulator, and AI-based visual inspection for industrial logistics and defect handling.
 
 My main responsibility was the **web frontend and operations interface**: building the dashboard, designing the task selection workflow, handling WebSocket messages, and presenting robot status and inspection results. I also supported the vision workflow through data collection, organization and integration testing.
 
@@ -33,6 +33,17 @@ flowchart LR
         UI
     end
 ```
+
+## Upper and lower robot integration
+
+| Component | Source | Responsibility |
+|---|---|---|
+| WebSocket server | [server/src/server.js](server/src/server.js) | Client roles, task routing, robot status and inspection messages |
+| Task sequencer | [server/src/sequencer.js](server/src/sequencer.js) | Coordinate AMR movement, arm work, intermediate movement and return |
+| Lower AMR bridge | [amr_client.py](ros2_ws/src/atom_bridge/atom_bridge/amr_client.py) | Translate AMR move requests and completion events between WebSocket and ROS 2 |
+| Upper arm bridge | [arm_bridge.py](ros2_ws/src/atom_bridge/atom_bridge/arm_bridge.py) | Translate manipulation requests, inspection results and arm-requested movements |
+
+The integrated task sequence is implemented in the server and bridge packages. Motor-level Swerve and manipulator controllers connect through the ROS 2 topic contract in [docs/protocol.md](docs/protocol.md).
 
 ## Dashboard
 
